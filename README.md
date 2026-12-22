@@ -21,3 +21,5 @@ npm run dev
 npm run build
 npm start
 ```
+
+4. Open Swagger UI: `http://localhost:3000/api-docs`

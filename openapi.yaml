@@ -1,0 +1,379 @@
+openapi: "3.0.3"
+info:
+  title: Order & Catalog Management API
+  description: |-
+    Backend REST API for Customer Management, Product Catalog CRUD,
+    and Order Summary📈
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local Developement Server
+tags:
+  - name: Customers
+    description: Customer Profile Management
+
+  - name: Products
+    description: Product Catalog Management
+
+  - name: Orders
+    description: Order Calculation and Summary
+
+paths:
+  /customers:
+    get:
+      tags: [Customers]
+      summary: List all customers
+      responses:
+        "200":
+          description: List of registered customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      tags: [Customers]
+      summary: Create a new customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Customer created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "400":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /customers/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Numeric Customer ID
+        schema:
+          type: integer
+          example: 1
+    put:
+      tags: [Customers]
+      description: Update customer information
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "200":
+          description: Customer update successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: Customer Not Found
+    delete:
+      tags: [Customers]
+      summary: Delete a customer
+      responses:
+        "200":
+          description: Customer deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /products:
+    get:
+      tags: [Products]
+      summary: List products
+      parameters:
+        - name: category
+          in: query
+          required: false
+          description: Filter products by category
+          schema:
+            type: string
+            example: Peripherals
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      tags: [Products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Product created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Numeric product ID
+        schema:
+          type: integer
+          example: 101
+    get:
+      tags: [Products]
+      summary: Get a product by ID
+      responses:
+        "200":
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      tags: [Products]
+      summary: Update a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "200":
+          description: Product updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags: [Products]
+      summary: Delete a product
+      responses:
+        "200":
+          description: Product deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders:
+    get:
+      tags: [Orders]
+      summary: List computed order summaries
+      responses:
+        "200":
+          description: Order summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderSummary"
+    post:
+      tags: [Orders]
+      summary: Create an order summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order summary created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderSummary"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Customer or product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    CustomerInput:
+      type: object
+      required:
+        - fullName
+        - email
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          example: John Smith
+        email:
+          type: string
+          format: email
+          example: john@gmail.com
+        phone:
+          type: string
+          example: 081-234-5678
+    Customer:
+      allOf:
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+              example: 1
+        - $ref: "#/components/schemas/CustomerInput"
+    ProductInput:
+      type: object
+      required:
+        - name
+        - category
+        - unitPrice
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: Mechanical Keyboard
+        category:
+          type: string
+          minLength: 1
+          example: Peripherals
+        unitPrice:
+          type: number
+          format: float
+          minimum: 0.01
+          example: 79.99
+        description:
+          type: string
+          example: RGB Wireless Mechanical Keyboard
+    Product:
+      allOf:
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+              example: 101
+        - $ref: "#/components/schemas/ProductInput"
+    OrderInput:
+      type: object
+      required:
+        - customerId
+        - productId
+        - quantity
+      properties:
+        customerId:
+          type: integer
+          minimum: 1
+          example: 1
+        productId:
+          type: integer
+          minimum: 1
+          example: 101
+        quantity:
+          type: integer
+          minimum: 1
+          example: 3
+    OrderSummary:
+      type: object
+      required:
+        - orderId
+        - customerName
+        - productName
+        - unitPrice
+        - quantity
+        - totalPrice
+      properties:
+        orderId:
+          type: integer
+          example: 1001
+        customerName:
+          type: string
+          example: Narin K.
+        productName:
+          type: string
+          example: Mechanical Keybaord
+        unitPrice:
+          type: number
+          format: float
+          example: 79.99
+        quantity:
+          type: integer
+          example: 3
+        totalPrice:
+          type: number
+          format: float
+          example: 239.97
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - message
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Invalid input
